@@ -30,6 +30,13 @@ var assetTag = regexp.MustCompile(`(?i)<(?:script|link)\b[^>]*\b(?:src|href)\s*=
 var appRoot = regexp.MustCompile(`(?i)\bid\s*=\s*(?:"app"|'app'|app)(?:\s|>)`)
 var hashedName = regexp.MustCompile(`\.[0-9a-fA-F]{8,64}\.(?:js|css|png|jpg|jpeg|svg|webp|woff2?|ttf)$`)
 
+// noticesFile is written by the client build. Embedded builds add the Go module
+// licenses under noticesGoHeading.
+const (
+	noticesFile      = "third-party-notices.txt"
+	noticesGoHeading = "\n## Go modules\n"
+)
+
 type Handler struct {
 	assets           fs.FS
 	context          string
@@ -41,7 +48,24 @@ func Bundled(context string) (*Handler, error) {
 	if err != nil {
 		return nil, errors.New("embedded UI is missing; run the Go build script")
 	}
-	return New(assets, context)
+	h, err := New(assets, context)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkNotices(assets); err != nil {
+		return nil, err
+	}
+	return h, nil
+}
+
+// checkNotices keeps an executable without its third-party licenses from being
+// built or served.
+func checkNotices(assets fs.FS) error {
+	raw, err := fs.ReadFile(assets, noticesFile)
+	if err != nil || !strings.Contains(string(raw), noticesGoHeading) {
+		return fmt.Errorf("embedded UI file %s is missing or incomplete; run the Go build script", noticesFile)
+	}
+	return nil
 }
 
 // New validates both entry points and their local script/style references before
@@ -154,6 +178,14 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	case "/dashboard", "/dashboard/", "/dashboard/index.html":
 		h.serve(w, r, "dashboard.html", h.dashboard, false)
+		return
+	case "/" + noticesFile:
+		raw, err := fs.ReadFile(h.assets, noticesFile)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		h.serve(w, r, noticesFile, raw, false)
 		return
 	}
 	if strings.HasPrefix(p, "/dashboard/") && path.Ext(strings.TrimSuffix(p, "/")) == "" {

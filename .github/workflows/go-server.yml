@@ -51,6 +51,11 @@ jobs:
       - run: npm ci --prefix client
       - name: Preserve the existing standalone build
         run: npm run build --prefix client
+      # The embedded build lists the Go modules for the third-party notices.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
       - name: Compile Vue for the embedded Go UI
         env:
           TW_EMBEDDED_BUILD: '1'

@@ -318,6 +318,12 @@ executable `run-server.sh`. Both scripts generate `server/.env` and
 existing values as defaults and backs up the old configuration before rewriting
 it. Sample files remain as references.
 
+## License
+
+TimeWeaver is available under the [MIT License](LICENSE). Every UI build includes
+`third-party-notices.txt` with the licenses of the bundled third-party software;
+the unified server serves it at `/third-party-notices.txt`.
+
 ## Legacy Docker stack
 
 The Compose stack runs the legacy Python API and standalone UI with MySQL and

@@ -10,6 +10,7 @@ export default {
     shell_nav_account: "계정",
     shell_crumb_root: "운영 관리",
     shell_toggle_nav: "메뉴 열기",
+    shell_open_source_notices: "오픈소스 고지",
 
     chart_title: "서비스",
     chart_subtitle_device: "디바이스 현황",

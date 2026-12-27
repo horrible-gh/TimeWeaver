@@ -263,17 +263,16 @@ a {
   font-weight: 700;
 }
 
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .sidebar-copy {
   margin-top: 14px;
   color: var(--muted-2);
   font-size: 10px;
   line-height: 1.6;
+}
+
+.sidebar-copy a {
+  color: inherit;
+  text-decoration: underline;
 }
 
 

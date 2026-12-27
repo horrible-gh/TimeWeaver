@@ -119,6 +119,35 @@ func TestIncompleteBundlesAreRejected(t *testing.T) {
 		t.Fatal("accepted external-only bundle")
 	}
 }
+func TestThirdPartyNotices(t *testing.T) {
+	assets := fixture()
+	h, err := New(assets, "/timeweaver_svr")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w := response(h, "GET", "/third-party-notices.txt"); w.Code != 404 {
+		t.Fatalf("missing notices returned %d", w.Code)
+	}
+	if checkNotices(assets) == nil {
+		t.Fatal("accepted a bundle without notices")
+	}
+	assets["third-party-notices.txt"] = &fstest.MapFile{Data: []byte("## npm packages\n")}
+	if checkNotices(assets) == nil {
+		t.Fatal("accepted notices without the Go modules")
+	}
+	const text = "## npm packages\n\n\n## Go modules\n"
+	assets["third-party-notices.txt"] = &fstest.MapFile{Data: []byte(text)}
+	if err := checkNotices(assets); err != nil {
+		t.Fatal(err)
+	}
+	w := response(h, "GET", "/third-party-notices.txt")
+	if w.Code != 200 || w.Body.String() != text || !strings.HasPrefix(w.Header().Get("Content-Type"), "text/plain") || w.Header().Get("Cache-Control") != "no-cache" {
+		t.Fatal("notices are not served as revalidated plain text")
+	}
+	if w := response(h, "GET", "/other.txt"); w.Code != 404 {
+		t.Fatal("unrelated text file served")
+	}
+}
 func TestBundledAssets(t *testing.T) {
 	_, err := fs.Stat(embedded, "assets/dist/index.html")
 	if err != nil && os.Getenv("TW_REQUIRE_EMBEDDED_UI") != "1" {

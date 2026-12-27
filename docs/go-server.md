@@ -34,6 +34,12 @@ Windows executable before replacing it. `version` identifies the build commit;
 a checkout with modified or untracked source files gets a `-dirty` suffix. Release builders
 can set `TIMEWEAVER_BUILD_VERSION` and `TIMEWEAVER_BUILD_COMMIT` explicitly.
 
+The frontend build also writes `third-party-notices.txt` with the license texts
+of the bundled npm packages and Go modules. It is embedded in the executable and
+served at `/third-party-notices.txt`; the dashboard footer links to it. The build
+stops when a license text is missing, and `assets-check` rejects an executable
+without the notices. Notices for code outside npm and Go live in `client/notices/`.
+
 CI also produces the `timeweaver-server` artifact containing Windows and Linux
 executables for amd64 and arm64. These have the same embedded dashboard and a
 commit identifier. Choose the executable matching the deployment host.
@@ -237,7 +243,7 @@ absolute deadlines are preserved across restarts.
 | `check --env FILE --database` | Opens the existing DB read-only and checks migrations, critical schema, access schema, administrator ownership and embedded UI. |
 | `setup --env FILE --allow-write` | Applies the supported DB setup/upgrade and securely claims a remaining seed administrator. |
 | `serve --env FILE` | Applies approved pending incremental migrations for a configured DB, checks readiness and starts the UI/API server. Use `--no-auto-migrate` to require manual preparation. |
-| `assets-check --context /timeweaver_svr` | Validates the compiled dashboard and its referenced local assets. |
+| `assets-check --context /timeweaver_svr` | Validates the compiled dashboard, its referenced local assets and the third-party notices. |
 | `migrate status --env FILE` | Reads the migration journal and pending migrations. |
 | `schema status --env FILE` | Reads the critical legacy schema report. |
 | `access status --env FILE` | Reads the human authentication schema version and readiness. |
