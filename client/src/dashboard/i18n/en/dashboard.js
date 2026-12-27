@@ -10,6 +10,7 @@ export default {
     shell_nav_account: "Account",
     shell_crumb_root: "Operations",
     shell_toggle_nav: "Toggle navigation",
+    shell_open_source_notices: "Open source notices",
 
     chart_title: "Service",
     chart_subtitle_device: "Devices Status",

@@ -1,6 +1,7 @@
 const { defineConfig } = require('@vue/cli-service')
 const path = require("path");
 const fs = require("fs");
+const { ThirdPartyNoticesPlugin } = require("./notices/third-party-notices.cjs");
 
 // client/config.js is a local-only file (.gitignore'd, written by
 // scripts/setup-windows.ps1 / setup-linux.sh) and is never committed. Any
@@ -72,6 +73,9 @@ module.exports = defineConfig({
         },
     },
     configureWebpack: {
+        // The embedded output is compiled into the Go server, so it also needs
+        // the notices of the Go modules.
+        plugins: [new ThirdPartyNoticesPlugin({ goModules: embeddedBuild })],
         resolve: {
             alias: {
                 "@config": configPath, // ✅ Reference config.js (or config.sample.js fallback) as @config

@@ -11,6 +11,7 @@ export default {
     shell_nav_account: "アカウント",
     shell_crumb_root: "運用管理",
     shell_toggle_nav: "メニューを開く",
+    shell_open_source_notices: "オープンソースライセンス",
 
     chart_title: "サービス",
     chart_subtitle_device: "デバイス状況",

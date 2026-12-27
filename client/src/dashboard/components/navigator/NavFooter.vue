@@ -1,6 +1,7 @@
 <template>
   <div class="sidebar-copy">
-    TimeWeaver ©<br />
-    All Rights Reserved 2025
+    © 2026 TimeWeaver contributors<br />
+    MIT License<br />
+    <a href="/third-party-notices.txt" target="_blank" rel="noopener">{{ $t('shell_open_source_notices') }}</a>
   </div>
 </template>

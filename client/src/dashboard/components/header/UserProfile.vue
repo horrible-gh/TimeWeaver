@@ -9,9 +9,7 @@
       :aria-expanded="isOpen ? 'true' : 'false'"
       @click="toggle"
     >
-      <span class="avatar">
-        <img src="@/assets/img/dashboard/avartar1.webp" alt="" />
-      </span>
+      <span class="avatar" aria-hidden="true">{{ userInitial }}</span>
       <span class="user-copy">
         <strong>{{ userId || 'Guest' }}</strong> <!-- ✅ Show Guest when ID is missing -->
         <small v-if="userRole">{{ userRole }}</small>
@@ -23,7 +21,7 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { logout } from "@api";
 import { sessionMessages } from "../../../../session.mjs";
@@ -82,6 +80,8 @@ const handleMenuClick = (item) => {
 // ✅ Reactive variables for the signed-in user
 const userId = ref("");
 const userRole = ref("");
+// Array.from keeps a character outside the BMP in one piece.
+const userInitial = computed(() => Array.from(userId.value || "Guest")[0].toUpperCase());
 
 // ✅ Read the ID from localStorage on mount
 onMounted(() => {

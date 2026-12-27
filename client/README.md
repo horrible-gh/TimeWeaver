@@ -18,6 +18,7 @@ client/
 |-- api.js                 Shared Axios client and request helpers
 |-- config.sample.js       API configuration template
 |-- vue.config.js          Vue CLI multi-page and dev-server settings
+|-- notices/               Third-party notices generator and license texts
 |-- public/                HTML templates and static assets
 `-- src/
     |-- login/             Login entry, router, i18n, and form component

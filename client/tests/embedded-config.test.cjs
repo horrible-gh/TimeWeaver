@@ -39,6 +39,7 @@ function vueConfig(embedded, localExists) {
       if (name === '@vue/cli-service') return { defineConfig: value => value };
       if (name === 'fs') return { existsSync: () => localExists };
       if (name === 'path') return path;
+      if (name === './notices/third-party-notices.cjs') return require('../notices/third-party-notices.cjs');
       throw new Error('Unexpected module: ' + name);
     },
   };
@@ -51,10 +52,12 @@ test('embedded build ignores a developer local API address', () => {
   assert.equal(actual.configureWebpack.resolve.alias['@config'], path.join(root, 'config.embedded.js'));
   assert.equal(actual.outputDir, path.resolve(root, '../internal/webui/assets/dist'));
   assert.equal(actual.productionSourceMap, false);
+  assert.equal(actual.configureWebpack.plugins[0].goModules, true);
 });
 
 test('existing standalone build keeps its local config and output', () => {
   assert.equal(vueConfig(false, true).configureWebpack.resolve.alias['@config'], path.join(root, 'config.js'));
   assert.equal(vueConfig(false, false).configureWebpack.resolve.alias['@config'], path.join(root, 'config.sample.js'));
   assert.equal(vueConfig(false, false).outputDir, 'dist');
+  assert.equal(vueConfig(false, false).configureWebpack.plugins[0].goModules, false);
 });
